@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="mr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>वय आणि बीएमआय कॅल्क्युलेटर</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Updated wrapper to stack calculators vertically */
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            /* This puts them one below the other */
+            align-items: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 450px;
+            /* Adjusted width for vertical layout */
+        }
+
+        .calculator-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+            color: #555;
+            font-weight: 500;
+            text-align: left;
+            padding-left: 5%;
+        }
+
+        input[type="date"],
+        input[type="number"] {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+            width: 90%;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #222;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-wrapper">
+
+        <div class="calculator-container">
+            <h2>वय कॅल्क्युलेटर</h2>
+
+            <label for="dob">तुमची जन्मतारीख निवडा:</label>
+            <input type="date" id="dob">
+
+            <button onclick="calculateAge()">वय मोजा</button>
+
+            <div id="ageResult" class="result"></div>
+        </div>
+
+        <div class="calculator-container">
+            <h2>बीएमआय (BMI) कॅल्क्युलेटर</h2>
+
+            <label for="weight">वजन (किलोग्रॅम / kg):</label>
+            <input type="number" id="weight" placeholder="उदा. 70" step="0.1">
+
+            <label for="height">उंची (सेंटीमीटर / cm):</label>
+            <input type="number" id="height" placeholder="उदा. 170" step="0.1">
+
+            <button onclick="calculateBMI()">बीएमआय मोजा</button>
+
+            <div id="bmiResult" class="result"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Age Calculation Logic
+        function calculateAge() {
+            let dobInput = document.getElementById("dob").value;
+            let ageResult = document.getElementById("ageResult");
+
+            if (!dobInput) {
+                ageResult.innerHTML = "<span style='color: #dc3545;'>कृपया तुमची जन्मतारीख निवडा.</span>";
+                return;
+            }
+
+            let dob = new Date(dobInput);
+            let today = new Date();
+
+            if (today < dob) {
+                ageResult.innerHTML = "<span style='color: #dc3545;'>जन्मतारीख आजच्या तारखेपेक्षा पुढची असू शकत नाही.</span>";
+                return;
+            }
+
+            let years = today.getFullYear() - dob.getFullYear();
+            let months = today.getMonth() - dob.getMonth();
+            let days = today.getDate() - dob.getDate();
+
+            if (days < 0) {
+                months--;
+                let prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            ageResult.innerHTML = `तुमचे आजचे वय:<br><span style="color: #007BFF; font-size: 22px; font-weight: bold;">${years} वर्षे, ${months} महिने, ${days} दिवस</span>`;
+        }
+
+        // BMI Calculation Logic
+        function calculateBMI() {
+            let weight = parseFloat(document.getElementById("weight").value);
+            let height = parseFloat(document.getElementById("height").value);
+            let bmiResult = document.getElementById("bmiResult");
+
+            if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+                bmiResult.innerHTML = "<span style='color: #dc3545;'>कृपया योग्य वजन आणि उंची टाका.</span>";
+                return;
+            }
+
+            // Convert height from cm to meters
+            let heightInMeters = height / 100;
+            let bmi = weight / (heightInMeters * heightInMeters);
+            bmi = bmi.toFixed(1);
+
+            let category = "";
+            let color = "";
+
+            if (bmi < 18.5) {
+                category = "कमी वजन (Underweight)";
+                color = "#ffc107"; // Yellow
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                category = "सामान्य वजन (Normal)";
+                color = "#28a745"; // Green
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                category = "जास्त वजन (Overweight)";
+                color = "#fd7e14"; // Orange
+            } else {
+                category = "लठ्ठपणा (Obese)";
+                color = "#dc3545"; // Red
+            }
+
+            bmiResult.innerHTML = `तुमचा बीएमआय: <span style="color: ${color}; font-size: 24px; font-weight: bold;">${bmi}</span><br><span style="color: #555; font-size: 16px; display:inline-block; margin-top:5px;">स्थिती: <b>${category}</b></span>`;
+        }
+    </script>
+
+</body>
+
+</html>
